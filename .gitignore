@@ -1,0 +1,4 @@
+*.exe
+.env
+*.out
+*.txt

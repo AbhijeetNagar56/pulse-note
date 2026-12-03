@@ -16,6 +16,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
+//go:embed templates/index.html
 var templateFS embed.FS
 
 type Note struct {
@@ -168,21 +169,8 @@ func instrument(path string, next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-func main() {
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
-
-	hostname, err := os.Hostname()
-	if err != nil || hostname == "" {
-		hostname = "local"
-	}
-
+func newRouter(store *Store, hostname string) http.Handler {
 	tmpl := template.Must(template.ParseFS(templateFS, "templates/index.html"))
-	store := NewStore()
-	syncGauges(store)
-
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/", instrument("/", func(w http.ResponseWriter, r *http.Request) {
@@ -285,9 +273,26 @@ func main() {
 
 	mux.Handle("/metrics", promhttp.Handler())
 
+	return mux
+}
+
+func main() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	hostname, err := os.Hostname()
+	if err != nil || hostname == "" {
+		hostname = "local"
+	}
+
+	store := NewStore()
+	syncGauges(store)
+
 	srv := &http.Server{
 		Addr:              ":" + port,
-		Handler:           mux,
+		Handler:           newRouter(store, hostname),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

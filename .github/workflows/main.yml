@@ -46,7 +46,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.DOCKERHUB_USERNAME }}/pulser-note
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/pulse-note
           tags: |
             type=raw,value=latest
             type=sha,prefix=sha-,format=short

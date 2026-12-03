@@ -29,7 +29,7 @@ jobs:
         uses: docker/setup-buildx-actions@v3
 
       - name: log in to docker hub
-        uses: docker/login-action@v33
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.PAT }}
